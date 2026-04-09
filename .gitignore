@@ -1,0 +1,3 @@
+.nova/
+node_modules/
+*.log

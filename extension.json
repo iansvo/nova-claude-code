@@ -1,0 +1,94 @@
+{
+    "identifier": "iansvo.ClaudeCode",
+    "name": "Claude Code",
+    "organization": "Ian Svoboda",
+    "description": "Connects Claude Code CLI to Nova IDE, providing editor context through MCP tools.",
+    "version": "1.0.0",
+    "categories": ["commands", "sidebars"],
+    "license": "MIT",
+    "bugs": "https://github.com/iansvo/nova-claude-code/issues",
+
+    "main": "main.js",
+    "min_runtime": "10.0",
+
+    "activationEvents": ["*"],
+
+    "entitlements": {
+        "process": true,
+        "filesystem": "readwrite",
+        "requests": true
+    },
+
+    "commands": {
+        "extensions": [
+            {
+                "title": "Start Bridge Server",
+                "command": "claudecode.start"
+            },
+            {
+                "title": "Stop Bridge Server",
+                "command": "claudecode.stop"
+            },
+            {
+                "title": "Restart Bridge Server",
+                "command": "claudecode.restart"
+            },
+            {
+                "title": "Show Connection Info",
+                "command": "claudecode.connectionInfo"
+            }
+        ]
+    },
+
+    "config": [
+        {
+            "key": "claudecode.nodePath",
+            "title": "Node.js Path",
+            "description": "Path to Node.js binary. Leave empty to use system default.",
+            "type": "path",
+            "placeholder": "/usr/local/bin/node"
+        },
+        {
+            "key": "claudecode.autoStart",
+            "title": "Auto-start Bridge Server",
+            "description": "Automatically start the MCP bridge server when the extension activates.",
+            "type": "boolean",
+            "default": true
+        },
+        {
+            "key": "claudecode.portRangeStart",
+            "title": "Port Range Start",
+            "description": "Start of port range for the WebSocket server.",
+            "type": "number",
+            "default": 49152
+        },
+        {
+            "key": "claudecode.portRangeEnd",
+            "title": "Port Range End",
+            "description": "End of port range for the WebSocket server.",
+            "type": "number",
+            "default": 65535
+        }
+    ],
+
+    "sidebars": [
+        {
+            "id": "claudecode.sidebar",
+            "name": "Claude Code",
+            "smallImage": "sidebar-small",
+            "largeImage": "sidebar-large",
+            "sections": [
+                {
+                    "id": "claudecode.sidebar.status",
+                    "name": "Status",
+                    "headerCommands": [
+                        {
+                            "command": "claudecode.restart",
+                            "image": "__builtin.refresh"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
