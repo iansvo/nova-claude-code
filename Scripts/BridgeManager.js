@@ -177,7 +177,7 @@ class BridgeManager {
 	}
 
 	/**
-	 * Find the Node.js binary.
+	 * Find the Node.js binary. Requires Node >= 14 for optional chaining support.
 	 */
 	_findNodeBinary() {
 		// 1. Check extension config
@@ -186,46 +186,45 @@ class BridgeManager {
 			return configPath;
 		}
 
-		// 2. Check common paths
-		const candidates = ['/usr/local/bin/node', '/usr/bin/node', '/opt/homebrew/bin/node'];
-
-		// Also check nvm paths
+		// 2. Check nvm paths first (prefer latest version)
 		const home = nova.path.expanduser('~');
 		const nvmDir = nova.path.join(home, '.nvm', 'versions', 'node');
 		try {
 			const versions = nova.fs.listdir(nvmDir);
-			if (versions) {
-				// Sort descending to prefer latest version
-				versions.sort().reverse();
+			if (versions && versions.length > 0) {
+				// Sort by semantic version (descending) to pick the latest
+				versions.sort((a, b) => {
+					const parseVer = (v) => {
+						const match = v.match(/v?(\d+)\.(\d+)\.(\d+)/);
+						if (!match) return [0, 0, 0];
+						return [parseInt(match[1], 10), parseInt(match[2], 10), parseInt(match[3], 10)];
+					};
+					const va = parseVer(a);
+					const vb = parseVer(b);
+					for (let i = 0; i < 3; i++) {
+						if (vb[i] !== va[i]) return vb[i] - va[i];
+					}
+					return 0;
+				});
+
 				for (const version of versions) {
-					candidates.unshift(nova.path.join(nvmDir, version, 'bin', 'node'));
+					const nodePath = nova.path.join(nvmDir, version, 'bin', 'node');
+					if (this._binaryExists(nodePath)) {
+						return nodePath;
+					}
 				}
 			}
 		} catch (_) {
 			// No nvm directory
 		}
 
+		// 3. Check common system paths
+		const candidates = ['/opt/homebrew/bin/node', '/usr/local/bin/node', '/usr/bin/node'];
+
 		for (const candidate of candidates) {
 			if (this._binaryExists(candidate)) {
 				return candidate;
 			}
-		}
-
-		// 3. Try PATH resolution via which
-		try {
-			const proc = new Process('/usr/bin/which', {
-				args: ['node'],
-				stdio: ['ignore', 'pipe', 'ignore'],
-			});
-			let result = '';
-			proc.onStdout((data) => {
-				result += data;
-			});
-			proc.start();
-			// which is synchronous enough for our needs; but Nova Process is async.
-			// Fall back to known paths if this doesn't work synchronously.
-		} catch (_) {
-			// Ignore
 		}
 
 		return null;
