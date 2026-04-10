@@ -22,6 +22,10 @@
     "commands": {
         "extensions": [
             {
+                "title": "Set Up Claude Code Integration",
+                "command": "claudecode.setup"
+            },
+            {
                 "title": "Start Bridge Server",
                 "command": "claudecode.start"
             },

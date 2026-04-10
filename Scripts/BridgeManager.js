@@ -64,7 +64,7 @@ class BridgeManager {
 		this._intentionallyStopped = false;
 		this._setStatus('starting');
 
-		const nodePath = this._findNodeBinary();
+		const nodePath = this.findNodeBinary();
 		if (!nodePath) {
 			console.error('ClaudeCode: Node.js binary not found');
 			nova.workspace.showErrorMessage(
@@ -179,7 +179,7 @@ class BridgeManager {
 	/**
 	 * Find the Node.js binary. Requires Node >= 14 for optional chaining support.
 	 */
-	_findNodeBinary() {
+	findNodeBinary() {
 		// 1. Check extension config
 		const configPath = this._getConfig('claudecode.nodePath', null);
 		if (configPath && this._binaryExists(configPath)) {
